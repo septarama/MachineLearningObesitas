@@ -572,34 +572,111 @@ elif page == "Evaluasi Model":
 # ============================================================
 # TENTANG
 # ============================================================
-elif page == "Tentang":
-    st.markdown('<div class="section-title">Tentang aplikasi</div>', unsafe_allow_html=True)
+
+def halaman_tentang():
+    st.title("Tentang Aplikasi")
+    st.caption(
+        "Informasi mengenai tujuan, sumber data, variabel, dan batasan sistem."
+    )
+
+    st.divider()
+
+    st.subheader("Tujuan Pengembangan")
+    st.write(
+        """
+        Aplikasi ini dikembangkan sebagai implementasi Machine Learning
+        untuk mengklasifikasikan tingkat obesitas berdasarkan karakteristik
+        fisik, pola konsumsi, dan kebiasaan aktivitas sehari-hari.
+
+        Model menggunakan algoritma **Support Vector Machine (SVM)
+        dengan kernel RBF** untuk mengidentifikasi pola data dan
+        mengklasifikasikannya ke dalam tujuh kategori tingkat obesitas.
+        """
+    )
+
+    st.divider()
+
+    st.subheader("Sumber Data")
+    st.write(
+        """
+        Dataset yang digunakan berasal dari **UCI Machine Learning
+        Repository – Obesity Levels**. Dataset ini menjadi sumber data
+        dalam proses pelatihan dan evaluasi model.
+        """
+    )
     st.markdown(
-        '<div class="section-subtitle">Informasi singkat mengenai tujuan, data, dan batasan aplikasi.</div>',
-        unsafe_allow_html=True,
+        "[Lihat Dataset di UCI Repository](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition)"
     )
-    st.markdown("### Tujuan")
-    st.write(
-        "Aplikasi ini merupakan implementasi model klasifikasi machine learning "
-        "untuk memperkirakan kategori tingkat obesitas berdasarkan sejumlah "
-        "karakteristik fisik dan perilaku."
+
+    st.divider()
+
+    st.subheader("Variabel yang Digunakan")
+    st.write("Model menggunakan 16 variabel masukan yang dikelompokkan sebagai berikut:")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("**Karakteristik Fisik**")
+        st.write("- Gender")
+        st.write("- Age")
+        st.write("- Height")
+        st.write("- Weight")
+
+        st.markdown("**Riwayat Keluarga**")
+        st.write("- family_history_with_overweight")
+
+        st.markdown("**Pola Konsumsi**")
+        st.write("- FAVC")
+        st.write("- FCVC")
+        st.write("- NCP")
+        st.write("- CAEC")
+        st.write("- CH2O")
+        st.write("- CALC")
+
+    with col2:
+        st.markdown("**Kebiasaan dan Aktivitas**")
+        st.write("- SMOKE")
+        st.write("- SCC")
+        st.write("- FAF")
+        st.write("- TUE")
+        st.write("- MTRANS")
+
+    st.divider()
+
+    st.subheader("Kategori Klasifikasi")
+
+    categories = [
+        "Insufficient Weight",
+        "Normal Weight",
+        "Overweight Level I",
+        "Overweight Level II",
+        "Obesity Type I",
+        "Obesity Type II",
+        "Obesity Type III",
+    ]
+
+    for i, category in enumerate(categories, start=1):
+        st.write(f"**{i}.** {category}")
+
+    st.divider()
+
+    st.subheader("Batasan Sistem")
+    st.markdown(
+        """
+        - Hasil klasifikasi didasarkan pada pola yang dipelajari dari dataset pelatihan.
+        - Sistem mengklasifikasikan kategori berdasarkan data yang dimasukkan,
+          bukan memprediksi risiko obesitas di masa mendatang.
+        - Hasil klasifikasi bukan merupakan diagnosis atau penilaian medis.
+        - Kemampuan model bergantung pada kualitas dan karakteristik data
+          yang digunakan selama pelatihan.
+        """
     )
-    st.markdown("### Sumber data")
-    st.write(
-        "UCI Machine Learning Repository — Obesity Levels. "
-        "Dataset digunakan sebagai sumber data untuk proses pelatihan dan evaluasi model."
+
+    st.info(
+        "Aplikasi ini dikembangkan untuk keperluan pembelajaran dan "
+        "demonstrasi penerapan Machine Learning, bukan sebagai alat diagnosis kesehatan."
     )
-    st.markdown("### Fitur yang digunakan")
-    st.write(", ".join(feature_columns))
-    st.markdown("### Kategori target")
-    class_list = artifact.get("classes", getattr(model, "classes_", []))
-    if len(class_list):
-        st.write(", ".join(map(str, class_list)))
-    st.markdown("### Batasan")
-    st.warning(
-        "Aplikasi ini ditujukan untuk demonstrasi akademik. Data dan hasil prediksi "
-        "tidak dapat menggantikan pemeriksaan, penilaian, atau diagnosis oleh tenaga kesehatan."
-    )
+
 
 st.markdown(
     '<div class="footer">OBESITY INSIGHT · MACHINE LEARNING CLASSIFICATION PROJECT</div>',
