@@ -8,7 +8,7 @@ import streamlit as st
 # KONFIGURASI HALAMAN
 # ============================================================
 st.set_page_config(
-    page_title="Obesity Insight | Prediksi Tingkat Obesitas",
+    page_title="Klasifikasi Tingkat Obesitas",
     page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -228,18 +228,18 @@ NUMERIC_FIELDS = {
         "min": 1, "max": 5, "value": 3, "step": 1, "format": "%d",
     },
     "CH2O": {
-        "label": "Konsumsi air minum per hari",
-        "help": "Pilih rentang jumlah air minum harian. Ini dikodekan sebagai skala dataset: 1 = kurang dari 1 liter, 2 = sekitar 1–2 liter, 3 = lebih dari 2 liter.",
-        "options": {"Kurang dari 1 liter/hari": 1.0, "Sekitar 1–2 liter/hari": 2.0, "Lebih dari 2 liter/hari": 3.0},
+        "label": "Tingkat konsumsi air minum",
+        "help": "Pilih tingkat konsumsi air berdasarkan skala pada dataset (1–3). Nilai ini bukan pengukuran liter yang presisi.",
+        "options": {"Rendah (1)": 1.0, "Sedang (2)": 2.0, "Tinggi (3)": 3.0},
     },
     "FAF": {
         "label": "Frekuensi aktivitas fisik",
-        "help": "Pilih tingkat frekuensi aktivitas fisik berdasarkan skala dataset: 0 = tidak pernah, 1 = rendah, 2 = sedang, 3 = tinggi.",
+        "help": "Pilih tingkat aktivitas fisik berdasarkan skala numerik yang digunakan dalam dataset (0–3).",
         "options": {"Tidak pernah (0)": 0.0, "Rendah (1)": 1.0, "Sedang (2)": 2.0, "Tinggi (3)": 3.0},
     },
     "TUE": {
         "label": "Waktu penggunaan perangkat teknologi",
-        "help": "Perkiraan waktu harian menggunakan perangkat seperti ponsel, komputer, atau televisi. Skala dataset: 0 = rendah, 1 = sedang, 2 = tinggi.",
+        "help": "Pilih tingkat penggunaan perangkat teknologi berdasarkan skala dataset (0–2), bukan jumlah jam yang terukur secara presisi.",
         "options": {"Rendah (0)": 0.0, "Sedang (1)": 1.0, "Tinggi (2)": 2.0},
     },
 }
@@ -427,11 +427,11 @@ if page == "Beranda":
     st.markdown(
         """
         <div class="hero">
-            <div class="eyebrow">Intelligent classification dashboard</div>
-            <h1>Prediksi Tingkat Obesitas</h1>
+            <div class="eyebrow">MACHINE LEARNING CLASSIFICATION SYSTEM</div>
+            <h1>Klasifikasi Tingkat Obesitas</h1>
             <p>
-                Aplikasi demonstrasi machine learning untuk mengklasifikasikan
-                tingkat obesitas berdasarkan karakteristik fisik, kebiasaan makan,
+                Sistem klasifikasi berbasis Machine Learning untuk mengelompokkan
+                tingkat obesitas berdasarkan karakteristik fisik, pola konsumsi,
                 dan aktivitas sehari-hari.
             </p>
         </div>
@@ -439,35 +439,35 @@ if page == "Beranda":
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="section-title">Ringkasan aplikasi</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Ringkasan Model</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-subtitle">Informasi model yang digunakan pada aplikasi ini.</div>',
+        '<div class="section-subtitle">Informasi model klasifikasi yang digunakan dalam aplikasi.</div>',
         unsafe_allow_html=True,
     )
     c1, c2, c3 = st.columns(3)
     with c1:
-        metric_card("Algoritma terpilih", artifact.get("best_model_name", "Model tersimpan"), "Hasil pemilihan pada notebook")
+        metric_card("Algoritma", artifact.get("best_model_name", "SVM RBF"), "Model terpilih dari notebook")
     with c2:
-        metric_card("Jumlah fitur", str(len(feature_columns)), "Variabel masukan model")
+        metric_card("Jumlah fitur", str(len(feature_columns)), "Variabel masukan")
     with c3:
         classes = artifact.get("classes", getattr(model, "classes_", []))
-        metric_card("Jumlah kategori", str(len(classes)), "Kelas target klasifikasi")
+        metric_card("Jumlah kategori", str(len(classes)), "Kelas klasifikasi")
 
-    st.markdown("### Alur penggunaan")
+    st.markdown("### Alur Penggunaan")
     a, b, c = st.columns(3)
     with a:
         st.markdown("**01 · Isi data**")
-        st.write("Masukkan karakteristik fisik, kebiasaan makan, dan gaya hidup.")
+        st.write("Masukkan karakteristik fisik dan kebiasaan sehari-hari.")
     with b:
-        st.markdown("**02 · Jalankan prediksi**")
-        st.write("Model machine learning memproses data yang dimasukkan.")
+        st.markdown("**02 · Proses klasifikasi**")
+        st.write("Model mengolah data berdasarkan pola yang telah dipelajari.")
     with c:
         st.markdown("**03 · Lihat hasil**")
-        st.write("Hasil klasifikasi dan probabilitas ditampilkan pada halaman prediksi.")
+        st.write("Lihat kategori hasil klasifikasi dan probabilitas model.")
 
     st.markdown(
-        '<div class="note">Catatan: aplikasi ini dibuat untuk keperluan pembelajaran dan demonstrasi '
-        'machine learning. Hasil prediksi bukan diagnosis medis atau pengganti konsultasi tenaga kesehatan.</div>',
+        '<div class="note">Catatan: sistem mengklasifikasikan kategori berdasarkan data yang dimasukkan, '
+        'bukan memprediksi obesitas di masa mendatang. Hasil klasifikasi bukan diagnosis medis.</div>',
         unsafe_allow_html=True,
     )
 
@@ -572,69 +572,54 @@ elif page == "Evaluasi Model":
 # ============================================================
 # TENTANG
 # ============================================================
+elif page == "Tentang":
+    st.markdown('<div class="section-title">Tentang Aplikasi</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-subtitle">Informasi mengenai tujuan, data, dan batasan sistem klasifikasi.</div>',
+        unsafe_allow_html=True,
+    )
 
-def halaman_tentang():
-    st.title("Tentang Aplikasi")
-    st.caption(
-        "Informasi mengenai tujuan, sumber data, variabel, dan batasan sistem."
+    st.markdown("### Tujuan Pengembangan")
+    st.write(
+        "Aplikasi ini dikembangkan sebagai implementasi Machine Learning untuk "
+        "mengklasifikasikan tingkat obesitas berdasarkan karakteristik fisik, "
+        "pola konsumsi, dan kebiasaan aktivitas sehari-hari. Model menggunakan "
+        "algoritma Support Vector Machine (SVM) dengan kernel RBF untuk "
+        "mengidentifikasi pola data dan menghasilkan salah satu dari tujuh kategori."
     )
 
     st.divider()
-
-    st.subheader("Tujuan Pengembangan")
+    st.markdown("### Sumber Data")
     st.write(
-        """
-        Aplikasi ini dikembangkan sebagai implementasi Machine Learning
-        untuk mengklasifikasikan tingkat obesitas berdasarkan karakteristik
-        fisik, pola konsumsi, dan kebiasaan aktivitas sehari-hari.
-
-        Model menggunakan algoritma **Support Vector Machine (SVM)
-        dengan kernel RBF** untuk mengidentifikasi pola data dan
-        mengklasifikasikannya ke dalam tujuh kategori tingkat obesitas.
-        """
-    )
-
-    st.divider()
-
-    st.subheader("Sumber Data")
-    st.write(
-        """
-        Dataset yang digunakan berasal dari **UCI Machine Learning
-        Repository – Obesity Levels**. Dataset ini menjadi sumber data
-        dalam proses pelatihan dan evaluasi model.
-        """
+        "Dataset yang digunakan adalah **Estimation of Obesity Levels Based on "
+        "Eating Habits and Physical Condition** dari UCI Machine Learning Repository. "
+        "Dataset menjadi sumber data dalam proses pelatihan dan evaluasi model."
     )
     st.markdown(
-        "[Lihat Dataset di UCI Repository](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition)"
+        "[Lihat dataset di UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/544/estimation+of+obesity+levels+based+on+eating+habits+and+physical+condition)"
     )
 
     st.divider()
-
-    st.subheader("Variabel yang Digunakan")
+    st.markdown("### Variabel yang Digunakan")
     st.write("Model menggunakan 16 variabel masukan yang dikelompokkan sebagai berikut:")
-
     col1, col2 = st.columns(2)
-
     with col1:
-        st.markdown("**Karakteristik Fisik**")
+        st.markdown("**Karakteristik fisik**")
         st.write("- Gender")
         st.write("- Age")
         st.write("- Height")
         st.write("- Weight")
-
-        st.markdown("**Riwayat Keluarga**")
+        st.markdown("**Riwayat keluarga**")
         st.write("- family_history_with_overweight")
-
-        st.markdown("**Pola Konsumsi**")
+    with col2:
+        st.markdown("**Pola konsumsi**")
         st.write("- FAVC")
         st.write("- FCVC")
         st.write("- NCP")
         st.write("- CAEC")
         st.write("- CH2O")
         st.write("- CALC")
-
-    with col2:
-        st.markdown("**Kebiasaan dan Aktivitas**")
+        st.markdown("**Kebiasaan dan aktivitas**")
         st.write("- SMOKE")
         st.write("- SCC")
         st.write("- FAF")
@@ -642,41 +627,37 @@ def halaman_tentang():
         st.write("- MTRANS")
 
     st.divider()
-
-    st.subheader("Kategori Klasifikasi")
-
-    categories = [
-        "Insufficient Weight",
-        "Normal Weight",
-        "Overweight Level I",
-        "Overweight Level II",
-        "Obesity Type I",
-        "Obesity Type II",
-        "Obesity Type III",
-    ]
-
-    for i, category in enumerate(categories, start=1):
-        st.write(f"**{i}.** {category}")
+    st.markdown("### Kategori Klasifikasi")
+    class_list = artifact.get("classes", getattr(model, "classes_", []))
+    if len(class_list):
+        class_labels = {
+            "Insufficient_Weight": "Insufficient Weight",
+            "Normal_Weight": "Normal Weight",
+            "Overweight_Level_I": "Overweight Level I",
+            "Overweight_Level_II": "Overweight Level II",
+            "Obesity_Type_I": "Obesity Type I",
+            "Obesity_Type_II": "Obesity Type II",
+            "Obesity_Type_III": "Obesity Type III",
+        }
+        for index, class_name in enumerate(class_list, start=1):
+            st.write(f"**{index}.** {class_labels.get(str(class_name), str(class_name).replace('_', ' '))}")
+    else:
+        st.info("Informasi kategori target tidak tersedia pada artefak model.")
 
     st.divider()
-
-    st.subheader("Batasan Sistem")
+    st.markdown("### Batasan Sistem")
     st.markdown(
         """
-        - Hasil klasifikasi didasarkan pada pola yang dipelajari dari dataset pelatihan.
-        - Sistem mengklasifikasikan kategori berdasarkan data yang dimasukkan,
-          bukan memprediksi risiko obesitas di masa mendatang.
-        - Hasil klasifikasi bukan merupakan diagnosis atau penilaian medis.
-        - Kemampuan model bergantung pada kualitas dan karakteristik data
-          yang digunakan selama pelatihan.
+        - Klasifikasi didasarkan pada pola yang dipelajari model dari dataset pelatihan.
+        - Sistem mengelompokkan data yang dimasukkan, bukan memprediksi risiko obesitas di masa mendatang.
+        - Hasil klasifikasi bukan diagnosis atau penilaian medis.
+        - Kinerja model dapat dipengaruhi oleh kualitas data dan perbedaan karakteristik pengguna dengan data pelatihan.
         """
     )
-
     st.info(
-        "Aplikasi ini dikembangkan untuk keperluan pembelajaran dan "
-        "demonstrasi penerapan Machine Learning, bukan sebagai alat diagnosis kesehatan."
+        "Aplikasi ini dikembangkan untuk keperluan pembelajaran dan demonstrasi "
+        "penerapan Machine Learning, bukan sebagai alat diagnosis kesehatan."
     )
-
 
 st.markdown(
     '<div class="footer">OBESITY INSIGHT · MACHINE LEARNING CLASSIFICATION PROJECT</div>',
