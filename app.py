@@ -203,44 +203,44 @@ except Exception as exc:
 # ============================================================
 NUMERIC_FIELDS = {
     "Age": {
-        "label": "Usia",
-        "help": "Usia dalam tahun.",
-        "min": 1.0, "max": 100.0, "value": 25.0, "step": 1.0,
+        "label": "Usia (tahun)",
+        "help": "Masukkan usia dalam tahun penuh.",
+        "min": 1, "max": 100, "value": 25, "step": 1, "format": "%d",
     },
     "Height": {
         "label": "Tinggi badan (meter)",
-        "help": "Contoh: 1,70 meter.",
-        "min": 1.0, "max": 2.2, "value": 1.70, "step": 0.01,
+        "help": "Masukkan tinggi badan dalam meter. Contoh: 1,70 m.",
+        "min": 1.0, "max": 2.2, "value": 1.70, "step": 0.01, "format": "%.2f",
     },
     "Weight": {
-        "label": "Berat badan (kg)",
-        "help": "Berat badan dalam kilogram.",
-        "min": 25.0, "max": 250.0, "value": 70.0, "step": 0.5,
+        "label": "Berat badan (kilogram)",
+        "help": "Masukkan berat badan dalam kilogram (kg).",
+        "min": 25, "max": 250, "value": 70, "step": 1, "format": "%d",
     },
     "FCVC": {
         "label": "Frekuensi konsumsi sayuran",
-        "help": "Skala dataset: 1–3.",
-        "min": 1.0, "max": 3.0, "value": 2.0, "step": 0.1,
+        "help": "Pilih tingkat kebiasaan konsumsi sayuran sesuai skala dataset: 1 = jarang, 2 = kadang-kadang, 3 = selalu.",
+        "options": {"Jarang": 1.0, "Kadang-kadang": 2.0, "Selalu": 3.0},
     },
     "NCP": {
-        "label": "Jumlah makan utama per hari",
-        "help": "Skala dataset: 1–5.",
-        "min": 1.0, "max": 5.0, "value": 3.0, "step": 0.1,
+        "label": "Jumlah makan utama per hari (kali)",
+        "help": "Berapa kali makan utama dalam sehari. Masukkan jumlah kali, bukan jumlah camilan.",
+        "min": 1, "max": 5, "value": 3, "step": 1, "format": "%d",
     },
     "CH2O": {
-        "label": "Konsumsi air harian",
-        "help": "Skala dataset: 1–3.",
-        "min": 1.0, "max": 3.0, "value": 2.0, "step": 0.1,
+        "label": "Konsumsi air minum per hari",
+        "help": "Pilih rentang jumlah air minum harian. Ini dikodekan sebagai skala dataset: 1 = kurang dari 1 liter, 2 = sekitar 1–2 liter, 3 = lebih dari 2 liter.",
+        "options": {"Kurang dari 1 liter/hari": 1.0, "Sekitar 1–2 liter/hari": 2.0, "Lebih dari 2 liter/hari": 3.0},
     },
     "FAF": {
         "label": "Frekuensi aktivitas fisik",
-        "help": "Skala dataset: 0–3.",
-        "min": 0.0, "max": 3.0, "value": 1.0, "step": 0.1,
+        "help": "Pilih tingkat frekuensi aktivitas fisik berdasarkan skala dataset: 0 = tidak pernah, 1 = rendah, 2 = sedang, 3 = tinggi.",
+        "options": {"Tidak pernah (0)": 0.0, "Rendah (1)": 1.0, "Sedang (2)": 2.0, "Tinggi (3)": 3.0},
     },
     "TUE": {
         "label": "Waktu penggunaan perangkat teknologi",
-        "help": "Skala dataset: 0–2.",
-        "min": 0.0, "max": 2.0, "value": 1.0, "step": 0.1,
+        "help": "Perkiraan waktu harian menggunakan perangkat seperti ponsel, komputer, atau televisi. Skala dataset: 0 = rendah, 1 = sedang, 2 = tinggi.",
+        "options": {"Rendah (0)": 0.0, "Sedang (1)": 1.0, "Tinggi (2)": 2.0},
     },
 }
 
@@ -327,10 +327,14 @@ def build_input_form():
             target_col = cols[index % 3]
             if col_name in NUMERIC_FIELDS:
                 cfg = NUMERIC_FIELDS[col_name]
-                values[col_name] = target_col.number_input(
-                    cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
-                    value=cfg["value"], step=cfg["step"], help=cfg["help"],
-                )
+                if "options" in cfg:
+                    display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()), help=cfg["help"])
+                    values[col_name] = cfg["options"][display]
+                else:
+                    values[col_name] = target_col.number_input(
+                        cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
+                        value=cfg["value"], step=cfg["step"], format=cfg["format"], help=cfg["help"],
+                    )
             elif col_name in CATEGORICAL_FIELDS:
                 cfg = CATEGORICAL_FIELDS[col_name]
                 display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()))
@@ -344,10 +348,14 @@ def build_input_form():
             target_col = cols[index % 2]
             if col_name in NUMERIC_FIELDS:
                 cfg = NUMERIC_FIELDS[col_name]
-                values[col_name] = target_col.number_input(
-                    cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
-                    value=cfg["value"], step=cfg["step"], help=cfg["help"],
-                )
+                if "options" in cfg:
+                    display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()), help=cfg["help"])
+                    values[col_name] = cfg["options"][display]
+                else:
+                    values[col_name] = target_col.number_input(
+                        cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
+                        value=cfg["value"], step=cfg["step"], format=cfg["format"], help=cfg["help"],
+                    )
             elif col_name in CATEGORICAL_FIELDS:
                 cfg = CATEGORICAL_FIELDS[col_name]
                 display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()))
@@ -361,10 +369,14 @@ def build_input_form():
             target_col = cols[index % 2]
             if col_name in NUMERIC_FIELDS:
                 cfg = NUMERIC_FIELDS[col_name]
-                values[col_name] = target_col.number_input(
-                    cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
-                    value=cfg["value"], step=cfg["step"], help=cfg["help"],
-                )
+                if "options" in cfg:
+                    display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()), help=cfg["help"])
+                    values[col_name] = cfg["options"][display]
+                else:
+                    values[col_name] = target_col.number_input(
+                        cfg["label"], min_value=cfg["min"], max_value=cfg["max"],
+                        value=cfg["value"], step=cfg["step"], format=cfg["format"], help=cfg["help"],
+                    )
             elif col_name in CATEGORICAL_FIELDS:
                 cfg = CATEGORICAL_FIELDS[col_name]
                 display = target_col.selectbox(cfg["label"], list(cfg["options"].keys()))
